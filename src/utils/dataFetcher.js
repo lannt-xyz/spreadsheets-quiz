@@ -3,6 +3,7 @@ export async function fetchVocabulary(csvUrl) {
   const text = await response.text()
   return parseCSV(text)
 }
+
 function parseCSV(text) {
   return text.split('\n').slice(1)
     .filter(line => line.trim())
@@ -11,9 +12,12 @@ function parseCSV(text) {
       return { english, vietnamese }
     })
 }
+
 export function getRandomDistractors(correct, allAnswers, count = 3) {
-  return allAnswers.filter(a => a !== correct).sort(() => Math.random() - 0.5).slice(0, count)
+  const distractors = allAnswers.filter(a => a.vietnamese !== correct.vietnamese)
+  return distractors.sort(() => Math.random() - 0.5).slice(0, count)
 }
+
 export function shuffleArray(arr) {
   return [...arr].sort(() => Math.random() - 0.5)
 }
