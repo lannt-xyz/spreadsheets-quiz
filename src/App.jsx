@@ -3,7 +3,7 @@ import Flashcard from './components/Flashcard';
 import Quiz from './components/Quiz';
 import { buildQuizQuestions, fetchVocabulary, shuffleArray } from './utils/dataFetcher';
 
-const CSV_URL = import.meta.env.VITE_CSV_URL || '';
+const CSV_DATA_URL = import.meta.env.VITE_CSV_URL || import.meta.env.CSV_URL || '';
 
 export default function App() {
   const [rawVocabulary, setRawVocabulary] = useState([]);
@@ -17,15 +17,15 @@ export default function App() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [csvUrl, setCsvUrl] = useState(CSV_URL);
-  const [pendingUrl, setPendingUrl] = useState(CSV_URL);
+  const [csvUrl, setCsvUrl] = useState(CSV_DATA_URL);
+  const [pendingUrl, setPendingUrl] = useState(CSV_DATA_URL);
 
   useEffect(() => {
-    if (!CSV_URL) {
+    if (!CSV_DATA_URL) {
       setIsLoading(false);
       return;
     }
-    loadFromUrl(CSV_URL);
+    loadFromUrl(CSV_DATA_URL);
   }, []);
 
   const loadFromUrl = (url) => {

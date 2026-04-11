@@ -10,8 +10,13 @@ export async function fetchVocabulary(csvUrl) {
 function parseCSV(text) {
   const rows = text.trim().split(/\r?\n/).filter(line => line.trim());
   if (rows.length === 0) return [];
-  const headerCells = rows[0].split(',').map(s => s.trim().toLowerCase());
-  const hasHeader = headerCells.includes('english') || headerCells.includes('en');
+  const headerCells = rows[0].split(',').map(s => s.trim());
+  const headerLower = headerCells.map(cell => cell.toLowerCase());
+  const headerSignals = ['english', 'vietnamese', 'en', 'vn'];
+  const isShortLabel = (cell) => /^[a-zA-Z]{1,3}$/.test(cell);
+  const hasHeader =
+    headerLower.some(cell => headerSignals.includes(cell)) ||
+    (headerCells[0] && headerCells[1] && isShortLabel(headerCells[0]) && isShortLabel(headerCells[1]));
   const dataRows = hasHeader ? rows.slice(1) : rows;
   return dataRows
     .filter(line => line.trim())
