@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const Flashcard = ({ question, answer, onNext, isTransitioning, onSpeak }) => {
+const Flashcard = ({ question, answer, onNext, onPrev, hasPrev, isTransitioning, onSpeak }) => {
   const [isFlipped, setIsFlipped] = useState(false);
 
   useEffect(() => {
@@ -46,12 +46,21 @@ const Flashcard = ({ question, answer, onNext, isTransitioning, onSpeak }) => {
         </div>
       </div>
 
-      <button
-        onClick={onNext}
-        className="mt-5 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm"
-      >
-        Tiếp theo
-      </button>
+      <div className="mt-5 flex gap-3">
+        <button
+          onClick={onPrev}
+          disabled={!hasPrev}
+          className={`w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold text-slate-700 transition ${!hasPrev ? 'opacity-50 cursor-not-allowed' : 'hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm'}`}
+        >
+          Quay lại
+        </button>
+        <button
+          onClick={onNext}
+          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm"
+        >
+          Tiếp theo
+        </button>
+      </div>
     </div>
   );
 };

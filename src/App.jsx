@@ -94,10 +94,10 @@ export default function App() {
   };
 
   const initializeSession = (data, countOverride) => {
-    const shuffled = shuffleArray(data);
-    setVocabularyData(shuffled);
+    const reversedData = [...data].reverse();
+    setVocabularyData(reversedData);
     const count = typeof countOverride === 'number' ? countOverride : quizCount;
-    const quizSource = shuffleArray(shuffled).slice(0, Math.min(count, shuffled.length));
+    const quizSource = shuffleArray(data).slice(0, Math.min(count, data.length));
     setQuizQuestions(buildQuizQuestions(quizSource));
     setCurrentIndex(0);
     setFlashIndex(0);
@@ -179,6 +179,17 @@ export default function App() {
     setIsTransitioning(true);
     setTimeout(() => {
       setFlashIndex(nextIndex);
+    }, 180);
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 360);
+  };
+
+  const goPrevFlashcard = () => {
+    if (!vocabularyData.length || flashIndex === 0) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setFlashIndex(flashIndex - 1);
     }, 180);
     setTimeout(() => {
       setIsTransitioning(false);
@@ -524,6 +535,8 @@ export default function App() {
                       question={currentFlashcard.english}
                       answer={currentFlashcard.vietnamese}
                       onNext={goNextFlashcard}
+                      onPrev={goPrevFlashcard}
+                      hasPrev={flashIndex > 0}
                       isTransitioning={isTransitioning}
                       onSpeak={speakEnglish}
                     />
@@ -535,7 +548,7 @@ export default function App() {
 
               {learnView === 'list' && (
                 <div className="grid gap-3">
-                  {[...vocabularyData].reverse().map((item, index) => (
+                  {vocabularyData.map((item, index) => (
                     <div key={`${item.english}-${index}`} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
                       <div className="flex items-start justify-between gap-3">
                         <div>
