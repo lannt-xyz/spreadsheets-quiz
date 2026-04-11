@@ -184,19 +184,48 @@ export default function App() {
       setSettingsNotice('Số câu hỏi phải là số dương.');
       return;
     }
+    const normalizedCsv = normalizeCsvUrl(trimmedCsv);
+    if (!normalizedCsv) {
+      setSettingsNotice('Link CSV không hợp lệ. Vui lòng dùng link Google Sheets.');
+      return;
+    }
+    if (normalizedCsv !== trimmedCsv) {
+      setPendingCsvUrl(normalizedCsv);
+      setSettingsNotice('Đã tự chuyển link sang CSV.');
+    }
     try {
-      localStorage.setItem(STORAGE_KEYS.csvUrl, trimmedCsv);
+      localStorage.setItem(STORAGE_KEYS.csvUrl, normalizedCsv);
       localStorage.setItem(STORAGE_KEYS.chatId, trimmedChat);
       localStorage.setItem(STORAGE_KEYS.quizCount, String(parsedCount));
     } catch {
       // ignore storage errors
     }
     setSettingsNotice('Đã lưu cài đặt.');
-    setCsvUrl(trimmedCsv);
+    setCsvUrl(normalizedCsv);
     setParentChatId(trimmedChat);
     setQuizCount(parsedCount);
     setMode('learn');
-    loadFromUrl(trimmedCsv, parsedCount);
+    loadFromUrl(normalizedCsv, parsedCount);
+  };
+
+  const normalizeCsvUrl = (url) => {
+    if (!url) return '';
+    if (url.includes('output=csv')) return url;
+    if (url.includes('docs.google.com/spreadsheets')) {
+      const gidMatch = url.match(/gid=(\d+)/);
+      const gid = gidMatch ? gidMatch[1] : '';
+      const idMatch = url.match(/\/d\/([^/]+)/);
+      const sheetId = idMatch ? idMatch[1] : '';
+      if (url.includes('/pub')) {
+        const separator = url.includes('?') ? '&' : '?';
+        return `${url}${separator}output=csv`;
+      }
+      if (sheetId) {
+        const gidParam = gid ? `&gid=${gid}` : '';
+        return `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv${gidParam}`;
+      }
+    }
+    return url;
   };
 
   const formatReportMessage = () => {
