@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Vocab icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </linearGradient>
+    <linearGradient id="book" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="448" height="448" rx="96" fill="url(#bg)"/>
+  <g transform="translate(96 120)">
+    <path d="M0 40C0 17.9 17.9 0 40 0h120c40 0 72 32 72 72v216c-16-20-40-32-72-32H40c-22.1 0-40-17.9-40-40V40z" fill="url(#book)"/>
+    <path d="M320 40c0-22.1-17.9-40-40-40H160c-40 0-72 32-72 72v216c16-20 40-32 72-32h120c22.1 0 40-17.9 40-40V40z" fill="#34d399"/>
+    <path d="M112 88h96" stroke="#ecfdf5" stroke-width="16" stroke-linecap="round"/>
+    <path d="M112 136h80" stroke="#ecfdf5" stroke-width="16" stroke-linecap="round"/>
+    <path d="M224 88h96" stroke="#ecfdf5" stroke-width="16" stroke-linecap="round"/>
+    <path d="M240 136h80" stroke="#ecfdf5" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(360 88)">
+    <circle cx="36" cy="36" r="36" fill="#f59e0b"/>
+    <path d="M36 16v40M16 36h40" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>
