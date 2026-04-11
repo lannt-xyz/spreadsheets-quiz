@@ -245,6 +245,18 @@ export default function App() {
     return lines.join('\n');
   };
 
+  const speakEnglish = (text) => {
+    if (!text) return;
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
+      setSettingsNotice('Trình duyệt không hỗ trợ đọc to.');
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  };
+
   const sendReport = async (isAuto = false) => {
     if (!parentChatId) {
       setReportStatus({ state: 'error', message: 'Cần nhập Chat ID để gửi báo cáo.' });
@@ -350,11 +362,12 @@ export default function App() {
                   <p className="font-semibold text-emerald-700">Hướng dẫn nhanh</p>
                   <div className="mt-3 space-y-3">
                     <div>
-                      <p className="font-semibold text-slate-800">Lấy link Google Sheets CSV</p>
-                      <p className="mt-1 text-sm text-slate-600">
+                  <p className="font-semibold text-slate-800">Lấy link Google Sheets CSV</p>
+                  <p className="mt-1 text-sm text-slate-600">
+                        Bắt buộc dùng <strong className="font-semibold">Publish to web</strong> (không chỉ Share link).
                         Mở Google Sheets → File → Share → Publish to web → Chọn sheet → chọn CSV → Publish.
                         Link sẽ có dạng: <span className="font-mono text-xs">.../pub?output=csv</span>
-                      </p>
+                  </p>
                     </div>
                     <div>
                       <p className="font-semibold text-slate-800">Lấy Telegram Chat ID</p>
@@ -442,7 +455,18 @@ export default function App() {
           )}
 
           {!showSettings && !isLoading && error && (
-            <p className="text-center text-rose-500">{error}</p>
+            <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 text-center">
+              <p className="text-rose-600">{error}</p>
+              <button
+                onClick={() => {
+                  setMode('settings');
+                  setIsHelpOpen(true);
+                }}
+                className="mt-3 rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-600 transition hover:-translate-y-0.5 hover:border-rose-300"
+              >
+                Xem hướng dẫn lấy link
+              </button>
+            </div>
           )}
 
           {!showSettings && !isLoading && !error && totalQuestions === 0 && mode === 'test' && (
@@ -458,8 +482,20 @@ export default function App() {
               <div className="grid gap-3">
                 {vocabularyData.map((item, index) => (
                   <div key={`${item.english}-${index}`} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-                    <p className="text-xs uppercase tracking-widest text-emerald-500">English</p>
-                    <p className="mt-1 text-lg font-semibold text-slate-900">{item.english}</p>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs uppercase tracking-widest text-emerald-500">English</p>
+                        <p className="mt-1 text-lg font-semibold text-slate-900">{item.english}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => speakEnglish(item.english)}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-sm font-semibold text-slate-600 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-600"
+                        aria-label="Đọc từ tiếng Anh"
+                      >
+                        🔊
+                      </button>
+                    </div>
                     <p className="mt-2 text-sm text-slate-600">{item.vietnamese}</p>
                   </div>
                 ))}
@@ -479,6 +515,7 @@ export default function App() {
               onSelect={handleSelectOption}
               disabled={!!feedback}
               isTransitioning={isTransitioning}
+              onSpeak={speakEnglish}
             />
           )}
 

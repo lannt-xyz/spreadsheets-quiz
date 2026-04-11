@@ -10,7 +10,8 @@ const Quiz = ({
   feedback,
   onSelect,
   disabled,
-  isTransitioning
+  isTransitioning,
+  onSpeak
 }) => {
   if (!question) {
     return <p className="text-slate-600">No quiz questions provided.</p>;
@@ -25,7 +26,19 @@ const Quiz = ({
 
       <div className="mt-6 rounded-2xl bg-white/80 p-6 shadow-lg ring-1 ring-slate-200">
         <p className="text-xs uppercase tracking-widest text-emerald-500">English</p>
-        <h2 className="mt-3 text-2xl font-semibold text-slate-900">{question}</h2>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold text-slate-900">{question}</h2>
+          {onSpeak && (
+            <button
+              type="button"
+              onClick={() => onSpeak(question)}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-sm font-semibold text-slate-600 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-600"
+              aria-label="Đọc từ tiếng Anh"
+            >
+              🔊
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
