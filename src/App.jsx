@@ -480,7 +480,7 @@ export default function App() {
                 <span>Dạng danh sách</span>
               </div>
               <div className="grid gap-3">
-                {vocabularyData.map((item, index) => (
+                {[...vocabularyData].reverse().map((item, index) => (
                   <div key={`${item.english}-${index}`} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
                       <div>
