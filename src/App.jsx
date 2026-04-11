@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Quiz from './components/Quiz';
+import Flashcard from './components/Flashcard';
 import { buildQuizQuestions, fetchVocabulary, shuffleArray } from './utils/dataFetcher';
 
 const CSV_DATA_URL = '';
@@ -16,6 +17,7 @@ export default function App() {
   const [quizQuestions, setQuizQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mode, setMode] = useState('settings');
+  const [learnView, setLearnView] = useState('flashcard');
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState(null);
   const [isComplete, setIsComplete] = useState(false);
@@ -33,6 +35,7 @@ export default function App() {
   const [reportStatus, setReportStatus] = useState({ state: 'idle', message: '' });
   const [hasAutoSent, setHasAutoSent] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [flashIndex, setFlashIndex] = useState(0);
 
   useEffect(() => {
     try {
@@ -97,6 +100,7 @@ export default function App() {
     const quizSource = shuffleArray(shuffled).slice(0, Math.min(count, shuffled.length));
     setQuizQuestions(buildQuizQuestions(quizSource));
     setCurrentIndex(0);
+    setFlashIndex(0);
     setScore(0);
     setFeedback(null);
     setIsComplete(false);
@@ -166,6 +170,19 @@ export default function App() {
       setHasAutoSent(false);
       setReportStatus({ state: 'idle', message: '' });
     }
+  };
+
+  const goNextFlashcard = () => {
+    if (!vocabularyData.length) return;
+    const isLast = flashIndex >= vocabularyData.length - 1;
+    const nextIndex = isLast ? 0 : flashIndex + 1;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setFlashIndex(nextIndex);
+    }, 180);
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 360);
   };
 
   const handleSaveSettings = () => {
@@ -292,6 +309,7 @@ export default function App() {
   const totalQuestions = quizQuestions.length;
   const currentQuiz = quizQuestions[currentIndex];
   const wrongAnswers = quizResponses.filter(item => !item.correct);
+  const currentFlashcard = vocabularyData[flashIndex];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-emerald-50 px-4 py-10 text-slate-900">
@@ -475,31 +493,69 @@ export default function App() {
 
           {!showSettings && !isLoading && !error && mode === 'learn' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-sm text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
                 <span>Tổng số từ: {vocabularyData.length}</span>
-                <span>Dạng danh sách</span>
+                <div className="flex rounded-full border border-slate-200 bg-white p-1 shadow-inner">
+                  <button
+                    onClick={() => setLearnView('flashcard')}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition ${learnView === 'flashcard' ? 'bg-emerald-500 text-white shadow' : 'text-slate-600 hover:text-slate-900'}`}
+                  >
+                    Flashcard
+                  </button>
+                  <button
+                    onClick={() => setLearnView('list')}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition ${learnView === 'list' ? 'bg-emerald-500 text-white shadow' : 'text-slate-600 hover:text-slate-900'}`}
+                  >
+                    Danh sách
+                  </button>
+                </div>
               </div>
-              <div className="grid gap-3">
-                {[...vocabularyData].reverse().map((item, index) => (
-                  <div key={`${item.english}-${index}`} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-xs uppercase tracking-widest text-emerald-500">English</p>
-                        <p className="mt-1 text-lg font-semibold text-slate-900">{item.english}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => speakEnglish(item.english)}
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-sm font-semibold text-slate-600 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-600"
-                        aria-label="Đọc từ tiếng Anh"
-                      >
-                        🔊
-                      </button>
-                    </div>
-                    <p className="mt-2 text-sm text-slate-600">{item.vietnamese}</p>
+
+              {learnView === 'flashcard' && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs uppercase tracking-wider text-slate-400">
+                    <span>Flashcard</span>
+                    <span>
+                      Thẻ {vocabularyData.length ? flashIndex + 1 : 0}/{vocabularyData.length}
+                    </span>
                   </div>
-                ))}
-              </div>
+                  {currentFlashcard ? (
+                    <Flashcard
+                      question={currentFlashcard.english}
+                      answer={currentFlashcard.vietnamese}
+                      onNext={goNextFlashcard}
+                      isTransitioning={isTransitioning}
+                      onSpeak={speakEnglish}
+                    />
+                  ) : (
+                    <p className="text-center text-slate-500">Chưa có dữ liệu từ vựng.</p>
+                  )}
+                </div>
+              )}
+
+              {learnView === 'list' && (
+                <div className="grid gap-3">
+                  {[...vocabularyData].reverse().map((item, index) => (
+                    <div key={`${item.english}-${index}`} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs uppercase tracking-widest text-emerald-500">English</p>
+                          <p className="mt-1 text-lg font-semibold text-slate-900">{item.english}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakEnglish(item.english)}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-sm font-semibold text-slate-600 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-600"
+                          aria-label="Đọc từ tiếng Anh"
+                        >
+                          🔊
+                        </button>
+                      </div>
+                      <p className="mt-2 text-sm text-slate-600">{item.vietnamese}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

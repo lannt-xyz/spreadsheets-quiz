@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
-const Flashcard = ({ question, answer, onNext, isTransitioning }) => {
+const Flashcard = ({ question, answer, onNext, isTransitioning, onSpeak }) => {
   const [isFlipped, setIsFlipped] = useState(false);
+
+  useEffect(() => {
+    setIsFlipped(false);
+  }, [question, answer]);
 
   const handleFlip = () => {
     setIsFlipped(!isFlipped);
@@ -12,8 +16,25 @@ const Flashcard = ({ question, answer, onNext, isTransitioning }) => {
       <div className="flashcard" onClick={handleFlip}>
         <div className={`flashcard-inner ${isFlipped ? 'is-flipped' : ''}`}>
           <div className="flashcard-face flashcard-front">
-            <p className="text-xs uppercase tracking-widest text-emerald-500">English</p>
-            <h2 className="mt-3 text-2xl font-semibold text-slate-900">{question}</h2>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-widest text-emerald-500">English</p>
+                <h2 className="mt-3 text-2xl font-semibold text-slate-900">{question}</h2>
+              </div>
+              {onSpeak && (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onSpeak(question);
+                  }}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-sm font-semibold text-slate-600 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-600"
+                  aria-label="Đọc từ tiếng Anh"
+                >
+                  🔊
+                </button>
+              )}
+            </div>
             <p className="mt-4 text-sm text-slate-500">Click để lật thẻ</p>
           </div>
 
